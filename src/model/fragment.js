@@ -46,7 +46,12 @@ class Fragment {
     const fragments = await listFragments(ownerId, expand);
 
     if (expand) {
-      return fragments.map((fragment) => new Fragment(JSON.parse(fragment)));
+      // Support both serialized MemoryDB data and DynamoDB objects.
+      return fragments.map((fragment) => {
+        const metadata = typeof fragment === 'string' ? JSON.parse(fragment) : fragment;
+
+        return new Fragment(metadata);
+      });
     }
 
     return fragments;
