@@ -1,4 +1,5 @@
 const request = require('supertest');
+const { hostname } = require('os');
 
 const app = require('../../src/app');
 
@@ -25,5 +26,17 @@ describe('/ health check', () => {
     expect(res.body.author).toEqual(author);
     expect(res.body.githubUrl.startsWith('https://github.com/')).toBe(true);
     expect(res.body.version).toEqual(version);
+  });
+
+  test('should return the hostname of the running server', async () => {
+    const res = await request(app).get('/');
+
+    expect(res.body.hostname).toEqual(hostname());
+  });
+
+  test('should return a valid timestamp', async () => {
+    const res = await request(app).get('/');
+
+    expect(Date.parse(res.body.timestamp)).not.toBeNaN();
   });
 });
