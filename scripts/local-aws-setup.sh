@@ -1,5 +1,7 @@
 #!/bin/sh
-
+set -e
+export AWS_PAGER=""
+unset AWS_SESSION_TOKEN
 # Setup MiniStack and DynamoDB Local instead of AWS.
 # Assumes AWS CLI is installed and both services are running.
 
