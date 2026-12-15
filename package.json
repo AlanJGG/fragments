@@ -10,7 +10,8 @@
     "debug": "node --inspect=0.0.0.0:9229 --watch ./src/index.js",
     "test:watch": "jest -c jest.config.js --runInBand --watch --",
     "test": "jest -c jest.config.js --runInBand --",
-    "coverage": "jest -c jest.config.js --runInBand --coverage"
+    "coverage": "jest -c jest.config.js --runInBand --coverage",
+    "test:integration": "hurl --test --glob \"tests/integration/**/*.hurl\""
   },
   "repository": {
     "type": "git",
@@ -20,6 +21,7 @@
   "license": "ISC",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@orangeopensource/hurl": "^8.1.0",
     "eslint": "^10.10.0",
     "globals": "^17.12.0",
     "jest": "^30.5.2",
