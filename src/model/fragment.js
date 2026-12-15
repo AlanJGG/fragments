@@ -1,6 +1,7 @@
 // Use crypto.randomUUID() to create unique IDs, see:
 // https://nodejs.org/api/crypto.html#cryptorandomuuidoptions
 const { randomUUID } = require('crypto');
+
 // Use https://www.npmjs.com/package/content-type to create/parse Content-Type headers
 const contentType = require('content-type');
 
@@ -13,6 +14,30 @@ const {
   listFragments,
   deleteFragment,
 } = require('./data');
+
+// Supported image formats
+const IMAGE_FORMATS = ['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif'];
+
+// Supported fragment types and their available conversions
+const SUPPORTED_FORMATS = {
+  'text/plain': ['text/plain'],
+
+  'text/markdown': ['text/markdown', 'text/html', 'text/plain'],
+
+  'text/html': ['text/html', 'text/plain'],
+
+  'text/csv': ['text/csv', 'text/plain', 'application/json'],
+
+  'application/json': ['application/json', 'application/yaml', 'text/plain'],
+
+  'application/yaml': ['application/yaml', 'text/plain'],
+
+  'image/png': IMAGE_FORMATS,
+  'image/jpeg': IMAGE_FORMATS,
+  'image/webp': IMAGE_FORMATS,
+  'image/avif': IMAGE_FORMATS,
+  'image/gif': IMAGE_FORMATS,
+};
 
 class Fragment {
   constructor({ id, ownerId, created, updated, type, size = 0 }) {
@@ -64,7 +89,7 @@ class Fragment {
    * @returns Promise<Fragment>
    */
   static async byId(ownerId, id) {
-    // TIP: make sure you properly re-create a full Fragment instance after getting from db.
+    // Re-create a full Fragment instance after getting it from the DB.
     const fragment = await readFragment(ownerId, id);
 
     if (!fragment) {
@@ -102,12 +127,12 @@ class Fragment {
   }
 
   /**
-   * Set's the fragment's data in the database
+   * Sets the fragment's data in the database
    * @param {Buffer} data
    * @returns Promise<void>
    */
   async setData(data) {
-    // TIP: make sure you update the metadata whenever you change the data, so they match
+    // Update the metadata whenever the fragment's data changes.
     if (!Buffer.isBuffer(data)) {
       throw new Error('Data must be a Buffer');
     }
@@ -137,26 +162,34 @@ class Fragment {
   }
 
   /**
+   * Returns true if this fragment is an image/* mime type
+   * @returns {boolean} true if fragment's type is image/*
+   */
+  get isImage() {
+    return this.mimeType.startsWith('image/');
+  }
+
+  /**
    * Returns the formats into which this fragment type can be converted
    * @returns {Array<string>} list of supported mime types
    */
   get formats() {
-    if (this.mimeType === 'text/markdown') {
-      return ['text/markdown', 'text/html'];
-    }
+    const formats = SUPPORTED_FORMATS[this.mimeType];
 
-    return [this.mimeType];
+    // Prefer the original representation when possible.
+    return [this.mimeType, ...formats.filter((type) => type !== this.mimeType)];
   }
 
   /**
    * Returns true if we know how to work with this content type
-   * @param {string} value a Content-Type value (e.g., 'text/plain' or 'text/plain: charset=utf-8')
+   * @param {string} value a Content-Type value
    * @returns {boolean} true if we support this Content-Type (i.e., type/subtype)
    */
   static isSupportedType(value) {
     try {
       const { type } = contentType.parse(value);
-      return type.startsWith('text/') || type === 'application/json';
+
+      return Object.hasOwn(SUPPORTED_FORMATS, type);
     } catch {
       return false;
     }
