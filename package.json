@@ -29,7 +29,9 @@
     "supertest": "^7.3.1"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1190.0",
     "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/lib-dynamodb": "^3.1190.0",
     "aws-jwt-verify": "^5.2.1",
     "content-type": "^1.0.5",
     "cors": "^2.8.6",
