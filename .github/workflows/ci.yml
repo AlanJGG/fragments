@@ -67,7 +67,7 @@ jobs:
   # Run integration tests using MiniStack and DynamoDB Local
   integration-tests:
     name: Integration Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Check out code
@@ -82,6 +82,13 @@ jobs:
       # Install development dependencies, including Hurl
       - name: Install node dependencies
         run: npm ci
+
+              # Install native libraries required by Hurl
+      - name: Install Hurl system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxml2
+          npx hurl --version
 
       # Build and start the Docker containers
       - name: Build Containers
