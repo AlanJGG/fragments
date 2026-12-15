@@ -31,10 +31,12 @@ jobs:
 
       - name: Run ESLint
         run: npm run lint
+
   # Lint our Dockerfile using Hadolint
   dockerfile-lint:
     name: Dockerfile Lint
     runs-on: ubuntu-latest
+
     steps:
       # https://github.com/marketplace/actions/hadolint-action
       - uses: actions/checkout@v6
@@ -62,10 +64,53 @@ jobs:
       - name: Run Tests
         run: npm test
 
+  # Run integration tests using MiniStack and DynamoDB Local
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Setup node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      # Install development dependencies, including Hurl
+      - name: Install node dependencies
+        run: npm ci
+
+      # Build and start the Docker containers
+      - name: Build Containers
+        run: docker compose up --build -d
+
+      # Create the local S3 bucket and DynamoDB table
+      - name: Setup Local AWS Resources
+        run: ./scripts/local-aws-setup.sh
+
+      # Run all Hurl integration tests
+      - name: Run Hurl Tests
+        run: npm run test:integration
+
+      # Display container logs if any integration test fails
+      - name: Show Container Logs
+        if: failure()
+        run: docker compose logs
+
+      # Stop containers after testing
+      - name: Stop Containers
+        if: always()
+        run: docker compose down
+
   docker-hub:
     name: Build and Push to Docker Hub
     if: github.event_name == 'push'
-    needs: [lint, dockerfile-lint, unit-tests]
+
+    # Only build and push if all checks pass
+    needs: [lint, dockerfile-lint, unit-tests, integration-tests]
     runs-on: ubuntu-latest
 
     steps:
