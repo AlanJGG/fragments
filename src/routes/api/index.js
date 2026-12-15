@@ -21,6 +21,7 @@ const rawBody = () =>
 
 router.get('/fragments', require('./get'));
 router.get('/fragments/:id/metadata', require('./getMetadata'));
+router.get('/fragments/:id/info', require('./getMetadata'));
 router.get('/fragments/:id', require('./getById'));
 router.post('/fragments', rawBody(), require('./post'));
 router.delete('/fragments/:id', require('./delete'));
