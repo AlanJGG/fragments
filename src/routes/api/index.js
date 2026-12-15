@@ -24,6 +24,7 @@ router.get('/fragments/:id/metadata', require('./getMetadata'));
 router.get('/fragments/:id/info', require('./getMetadata'));
 router.get('/fragments/:id', require('./getById'));
 router.post('/fragments', rawBody(), require('./post'));
+router.put('/fragments/:id', rawBody(), require('./put'));
 router.delete('/fragments/:id', require('./delete'));
 
 module.exports = router;
