@@ -1,3 +1,4 @@
+
 # Lab 9 - AWS S3 Integration Test
 
 # 1. Create a plain text fragment
@@ -33,10 +34,10 @@ DELETE {{url}}
 [BasicAuth]
 test-user1@fragments-testing.com:test-password1
 
-HTTP/1.1 200
+HTTP/1.1 204
 
 [Asserts]
-jsonpath "$.status" == "ok"
+body == ""
 
 # 4. Confirm that the fragment no longer exists
 GET {{url}}
