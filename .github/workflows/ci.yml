@@ -23,7 +23,7 @@ jobs:
       - name: Setup node
         uses: actions/setup-node@v6
         with:
-          node-version: 'lts/*'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install node dependencies
@@ -38,14 +38,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # https://github.com/marketplace/actions/hadolint-action
       - uses: actions/checkout@v6
+
       - uses: hadolint/hadolint-action@v3.1.0
         with:
           dockerfile: Dockerfile
 
   unit-tests:
-    name: Unit Tests
+    name: Unit Tests and Coverage
     runs-on: ubuntu-latest
 
     steps:
@@ -55,14 +55,16 @@ jobs:
       - name: Setup node
         uses: actions/setup-node@v6
         with:
-          node-version: 'lts/*'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install node dependencies
         run: npm ci
 
-      - name: Run Tests
-        run: npm test
+      - name: Run Tests and Coverage
+        env:
+          AWS_REGION: ''
+        run: npm run coverage
 
   # Run integration tests using MiniStack and DynamoDB Local
   integration-tests:
@@ -76,14 +78,14 @@ jobs:
       - name: Setup node
         uses: actions/setup-node@v6
         with:
-          node-version: 'lts/*'
+          node-version: '24'
           cache: 'npm'
 
       # Install development dependencies, including Hurl
       - name: Install node dependencies
         run: npm ci
 
-              # Install native libraries required by Hurl
+      # Install native libraries required by Hurl
       - name: Install Hurl system dependencies
         run: |
           sudo apt-get update
@@ -117,7 +119,12 @@ jobs:
     if: github.event_name == 'push'
 
     # Only build and push if all checks pass
-    needs: [lint, dockerfile-lint, unit-tests, integration-tests]
+    needs:
+      - lint
+      - dockerfile-lint
+      - unit-tests
+      - integration-tests
+
     runs-on: ubuntu-latest
 
     steps:
@@ -139,6 +146,7 @@ jobs:
           SHA_TAG: sha-${{ github.sha }}
         uses: docker/build-push-action@v7
         with:
+          platforms: linux/amd64
           push: true
           tags: |
             ${{ env.DOCKERHUB_REPO }}:${{ env.SHA_TAG }}
