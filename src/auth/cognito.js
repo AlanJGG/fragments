@@ -32,11 +32,12 @@ module.exports.strategy = () =>
     try {
       const user = await jwtVerifier.verify(token);
 
-      logger.debug({ user }, 'verified user token');
+      // Avoid logging tokens or complete JWT payloads.
+      logger.debug('Verified user token');
 
       done(null, user.email);
     } catch (err) {
-      logger.error({ err, token }, 'could not verify token');
+      logger.error({ message: err.message }, 'Could not verify token');
 
       done(null, false);
     }

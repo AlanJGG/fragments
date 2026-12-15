@@ -1,3 +1,4 @@
+
 # Lab 10 - AWS DynamoDB Integration Test
 
 # 1. Create a JSON fragment.
@@ -91,10 +92,10 @@ DELETE {{fragment1_url}}
 [BasicAuth]
 test-user1@fragments-testing.com:test-password1
 
-HTTP/1.1 200
+HTTP/1.1 204
 
 [Asserts]
-jsonpath "$.status" == "ok"
+body == ""
 
 # 7. Confirm that the first fragment no longer exists.
 GET {{fragment1_url}}

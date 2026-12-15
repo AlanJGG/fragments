@@ -12,9 +12,17 @@ console.log(
 module.exports = {
   verbose: true,
   testTimeout: 5000,
+
+  // Include all application source files in coverage reports.
+  collectCoverageFrom: ['src/**/*.js'],
+
+  // Assignment 3 requires coverage above 85%.
   coverageThreshold: {
     global: {
-      lines: 80,
+      statements: 86,
+      branches: 86,
+      functions: 86,
+      lines: 86,
     },
   },
 };
